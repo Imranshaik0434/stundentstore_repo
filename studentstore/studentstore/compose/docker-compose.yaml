@@ -1,0 +1,44 @@
+version: "3"
+services:
+  mongodb:
+    container_name: mongodb
+    image: mongo:${MONGODB_IMAGE_TAG}
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGODB_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD}
+    ports:
+      - 27020:27017
+    networks:
+      - studentmongo
+  studentapp:
+    container_name: student-app
+    image: studentstore:${STUDENT_STORE_APP_TAG}
+    build:
+      context: ../
+      dockerfile: Dockerfile
+      args:
+        TAG: ${STUDENT_STORE_APP_TAG}
+    ports:
+      - 8989:8082
+    environment:
+      MONGODB_HOST: ${MONGODB_HOST}
+      MONGODB_PORT: ${MONGODB_PORT}
+      MONGODB_DBNAME: ${MONGODB_DBNAME}
+      MONGODB_USERNAME: ${MONGODB_USERNAME}
+      MONGODB_PASSWORD: ${MONGODB_PASSWORD}
+    volumes:
+      - data-volume:/app/data
+    links:
+      - mongodb:mongg  # mongodb is a container name of mongo and mongg is an alias name
+    depends_on:
+      - mongodb
+    networks:
+      - studentmongo
+networks:
+  studentmongo:
+    driver: bridge
+volumes:
+  data-volume:
+    driver: local
+    labels:
+      createdby: docker-compose-file
