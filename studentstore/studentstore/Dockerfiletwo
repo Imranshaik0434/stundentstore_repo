@@ -1,8 +1,15 @@
 FROM ubuntu
-LABEL "IMRAN"
-RUN apt-get update && openjdk11
-WORKDIR jenkins
-ADD https://get.jenkins.io/war-stable/2.541.1/jenkins.war .
+LABEL myorgname="IMRAN"
+RUN apt-get update && \
+    apt-get install -y openjdk-11-jdk curl && \
+    apt-get clean
+WORKDIR /jenkins
+ADD https://get.jenkins.io/war-stable/latest/jenkins.war /jenkins/jenkins.war
+EXPOSE 8080
+CMD ["java", "-jar", "jenkins.war"]
+
+
+
 # FROM adoptopenjdk/openjdk11
 # MAINTAINER shiva
 # ENV MONGODB_HOST localhost
